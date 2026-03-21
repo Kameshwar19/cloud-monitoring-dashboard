@@ -72,7 +72,7 @@ const InstanceList: React.FC = () => {
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-                            <div style={{ textAlign: 'right', display: 'none', md: 'block' }}>
+                            <div style={{ textAlign: 'right', display: 'block' }}>
                                 <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Load</div>
                                 <div style={{ fontSize: '0.875rem', fontWeight: 500 }}>{instance.load}%</div>
                             </div>

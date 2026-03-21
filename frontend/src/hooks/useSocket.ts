@@ -1,36 +1,41 @@
 import { useEffect, useState } from 'react';
-import { io, Socket } from 'socket.io-client';
 import type { SystemMetrics } from '../types/metrics';
-import { initialMetrics } from '../utils/mockData';
+import { initialMetrics, generateMetric } from '../utils/mockData';
 
-const SOCKET_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+export const generateMetrics = (prev: SystemMetrics): SystemMetrics => {
+    return {
+        timestamp: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        cpuUsage: generateMetric(prev.cpuUsage, 10, 95, 8),
+        memoryUsage: generateMetric(prev.memoryUsage, 30, 90, 4),
+        networkLatency: generateMetric(prev.networkLatency, 20, 400, 25),
+        networkSpeed: generateMetric(prev.networkSpeed, 100, 1000, 50),
+        packetLoss: Math.random() > 0.9 ? Math.random() * 2 : 0,
+        throughputIn: generateMetric(prev.throughputIn, 0.1, 1.2, 0.1),
+        throughputOut: generateMetric(prev.throughputOut, 0.05, 0.8, 0.05),
+        activeInstances: 12
+    };
+};
 
 export const useSocket = () => {
-    const [metrics, setMetrics] = useState<SystemMetrics | null>(null);
+    // We kept the useSocket name to prevent refactoring other components,
+    // but this now runs a local simulation instead of connecting to a Socket.io server.
+    const [metrics, setMetrics] = useState<SystemMetrics>(initialMetrics);
     const [isConnected, setIsConnected] = useState(false);
 
     useEffect(() => {
-        const socket: Socket = io(SOCKET_URL);
+        setIsConnected(true);
+        console.log('Connected to local simulator');
 
-        socket.on('connect', () => {
-            console.log('Connected to backend');
-            setIsConnected(true);
-        });
-
-        socket.on('disconnect', () => {
-            console.log('Disconnected from backend');
-            setIsConnected(false);
-        });
-
-        socket.on('metrics:update', (data: SystemMetrics) => {
-            setMetrics(data);
-        });
+        const interval = setInterval(() => {
+            setMetrics(prev => generateMetrics(prev));
+        }, 1500);
 
         return () => {
-            socket.disconnect();
+            clearInterval(interval);
+            setIsConnected(false);
+            console.log('Disconnected from local simulator');
         };
     }, []);
 
-    // Return initialMetrics as fallback if null, or handle in component
-    return { metrics: metrics || initialMetrics, isConnected };
+    return { metrics, isConnected };
 };

@@ -14,7 +14,7 @@ const HISTORY_SIZE = 30;
 
 const Dashboard: React.FC = () => {
     // Use Real-time Socket Data
-    const { metrics, isConnected } = useSocket();
+    const { metrics } = useSocket();
     const { addToast } = useToast(); // Hook for alerts
     const [history, setHistory] = useState<SystemMetrics[]>([initialMetrics]);
     const [anomalies, setAnomalies] = useState<Anomaly[]>([]);
